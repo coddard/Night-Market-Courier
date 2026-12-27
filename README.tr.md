@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Mürekkep lekesi noir tarzında çizilmiş, üç perdelik souls-like bir 2D yan kaydırmalı oyun. **I. Perde: Liman Sokağı** ve **II. Perde: Batık İskele** şu an oynanabilir.
+Mürekkep lekesi noir tarzında çizilmiş, üç perdelik souls-like bir 2D yan kaydırmalı oyun. Üç perdenin hepsi şu an oynanabilir: **I. Liman Sokağı**, **II. Batık İskele** ve **III. Fener Tapınağı**.
 
 **Canlı demo:** https://coddard.github.io/Night-Market-Courier/
 
@@ -29,6 +29,21 @@ II. Perde, I. Perde'yi bitirince açılır.
 - Yeni sesler, yine tamamen kodla üretilir: rüzgâr, kıyıya vuran su ve bronz çan.
 - II. Perde'yi bitirmek `act2_cleared: true` bilgisini ve II. Perde rekorunu (`nmc_highscore_act2`) kaydeder. Başlatıcı bundan sonra III. Perde'yi "Yakında" olarak gösterir.
 
+## III. Perde: Fener Tapınağı (final)
+III. Perde, II. Perde'yi bitirince açılır.
+- **Mekân:** fırtınanın dövdüğü bir deniz feneri iskelesi. Dalgalar çarpıyor, titreyen fener ışığı arka planı tarıyor, şimşekler mürekkebi bir anlığına ters çeviriyor. Dar iskele direkleri, rüzgârlar ve 2 fener kontrol noktası var.
+- **Seçkin düşmanlar:**
+  - Gölge Tazısı: arka arkaya iki kez atılır. Yalnızca ikinci atılmayı saptırmak onu sersemletir.
+  - Fırtına Ruhu: aynı anda iki mürekkep oku atar, ikisi de saptırılabilir.
+  - Boş Bekçi: zırhlı bir fener taşıyıcısı. Kalkanlı önüne vurulan darbeler yalnızca %40 hasar verir. 0,6 sn uyarılı ağır bir tepeden savuruşu var.
+- **Son boss: Fener Hayaleti**, üç evreli:
+  - 1. evre (%100–70 can): gölge pençeleriyle saldırır (0,6 sn uyarılı, saptırılabilir) ve zeminde ilerleyen karanlık nefes dalgaları gönderir.
+  - 2. evre (%70–30 can): tapınağın 3 fenerini söndürür. Arena kararır ve Hayalet %30 daha hızlı hareket eder. Ona vurmak ya da saldırısını saptırmak Işık Damlası düşürür. Bir damlayı sönmüş bir fenere taşırsan fener yeniden yanar ve Hayalet 2,5 sn sersemler.
+  - 3. evre (%30–0 can): fener kafesi zırhı parçalara ayrılır. Zeminden gölge eller yükselir (zıplayarak ya da süzülerek kaç) ve saptırabileceğin boşluk okları atar. Onu yenmek bütün fenerleri yeniden yakar.
+- **Final:** İngilizce ve Türkçe altyazılı, iki sahnelik kısa bir mürekkep lekesi final sahnesi. Ardından her perdedeki en iyi puanını ve toplamı gösteren "Sefer Tamamlandı" ekranı gelir.
+- **Yeni sesler, yine tamamen kodla üretilir:** uzak gök gürültüsü, fırtına rüzgârı, sönen fenerin hışırtısı ve sıcak bir şafak çınlaması.
+- **Kayıt:** III. Perde'yi bitirmek `act3_cleared: true`, `nmc_highscore_act3` ve `nmc_campaign_total` bilgilerini kaydeder. Başlatıcı bundan sonra "Sefer Tamamlandı" rozetini, üç perdenin en iyi puanlarını ve toplamlarını gösterir.
+
 ## Kontroller
 | Tuş | Eylem |
 |---|---|
@@ -42,9 +57,10 @@ II. Perde, I. Perde'yi bitirince açılır.
 | M | Sesi kapat |
 
 ## Dosyalar
-- `index.html`: İngilizce ve Türkçe başlatıcı. II. ve III. Perde, bir önceki perde bitince açılır.
+- `index.html`: İngilizce ve Türkçe başlatıcı. Her perde, bir önceki perde bitince açılır.
 - `act1.html`: I. Perde'nin tamamı, tek bir dosyada.
 - `act2.html`: II. Perde'nin tamamı, tek bir dosyada.
+- `act3.html`: III. Perde finalinin tamamı, tek bir dosyada.
 - `.github/workflows/deploy.yml`: `main` dalına yapılan her gönderimde siteyi GitHub Pages'te yayınlar.
 
 Kendi bilgisayarında çalıştırmak için `index.html`'i aç ya da `python3 -m http.server` ile bir sunucu başlatıp http://localhost:8000 adresine git.

@@ -2,7 +2,7 @@
 
 [Türkçe](README.tr.md)
 
-A souls-like 2D side-scroller in three acts, drawn in an ink-wash noir style. **Act I: The Harbour Alley** and **Act II: The Sunken Pier** are playable now.
+A souls-like 2D side-scroller in three acts, drawn in an ink-wash noir style. All three acts are playable now: **I. The Harbour Alley**, **II. The Sunken Pier** and **III. The Lantern Sanctum**.
 
 **Live demo:** https://coddard.github.io/Night-Market-Courier/
 
@@ -29,6 +29,21 @@ Act II unlocks once you clear Act I.
 - New sounds, still all made in code: wind gusts, lapping water and bronze bell tolls.
 - Clearing Act II saves `act2_cleared: true` and your Act II high score (`nmc_highscore_act2`). The launcher then shows Act III as Coming Soon.
 
+## Act III: The Lantern Sanctum (finale)
+Act III unlocks once you clear Act II.
+- **Setting:** a storm-lashed lighthouse wharf with crashing waves, a sweeping, flickering lighthouse beam, and lightning that briefly inverts the ink. It has narrow wharf posts, wind gusts and 2 lantern checkpoints.
+- **Elite enemies:**
+  - Umbral Hound: lunges twice in a row. Only deflecting the second lunge staggers it.
+  - Storm Wisp: fires two ink bolts at a time, and both can be deflected.
+  - Hollow Watchman: an armoured lantern-bearer. Hits on its shielded front deal only 40% damage, and it has a heavy overhead sweep with a 0.6 s warning.
+- **Final boss: The Lantern Wraith**, with three phases:
+  - Phase 1 (100–70% HP): it attacks with shadow claws (0.6 s warning, can be deflected) and sends dark breath waves along the floor.
+  - Phase 2 (70–30% HP): it snuffs out the 3 sanctum lanterns, so the arena goes dark and it moves 30% faster. Hitting or deflecting it drops Light Drops. Carry one to a dark lantern to relight it, which staggers the Wraith for 2.5 s.
+  - Phase 3 (30–0% HP): its lantern-cage armour shatters into pieces. Shadow hands rise from the floor (jump or glide away) and it fires void bolts you can deflect. Defeating it relights every lantern.
+- **Ending:** a short two-panel ink-wash ending with English and Turkish captions, then a Campaign Complete screen with your best score from each act and the combined total.
+- **New sounds, still all made in code:** distant thunder, storm wind, the whoosh of lanterns being snuffed out, and a warm dawn chime.
+- **Saved progress:** clearing Act III saves `act3_cleared: true`, `nmc_highscore_act3` and `nmc_campaign_total`. The launcher then shows a "Campaign Cleared" badge and all three high scores with their total.
+
 ## Controls
 | Key | Action |
 |---|---|
@@ -42,9 +57,10 @@ Act II unlocks once you clear Act I.
 | M | Mute |
 
 ## Files
-- `index.html`: launcher in English and Turkish. Act II and Act III unlock once the previous act is cleared.
+- `index.html`: launcher in English and Turkish. Each act unlocks once the previous act is cleared.
 - `act1.html`: the complete Act I game in a single file.
 - `act2.html`: the complete Act II game in a single file.
+- `act3.html`: the complete Act III finale in a single file.
 - `.github/workflows/deploy.yml`: publishes the site to GitHub Pages on every push to `main`.
 
 To run it locally, open `index.html`, or start a server with `python3 -m http.server` and go to http://localhost:8000.
