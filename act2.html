@@ -284,7 +284,7 @@ function updateWind(dt){const w=S.wind;w.t+=dt;
 /* ============================================================
    Player
    ============================================================ */
-const ATK=[{dur:.30,a0:.07,a1:.17,dmg:12,st:14,reach:74},{dur:.30,a0:.07,a1:.17,dmg:14,st:14,reach:78},{dur:.46,a0:.15,a1:.27,dmg:26,st:22,reach:92}];
+const ATK=[{dur:.30,a0:.07,a1:.17,dmg:12,st:14,reach:88},{dur:.30,a0:.07,a1:.17,dmg:14,st:14,reach:93},{dur:.46,a0:.15,a1:.27,dmg:26,st:22,reach:108}];
 function updatePlayer(dt){
   const p=S.p; if(p.dead) return;
   p.inv-=dt;p.hurtFlash-=dt;
@@ -442,6 +442,23 @@ function victory(){const sc=Math.max(0,Math.round(S.p.shards*10+1800+Math.max(0,
   setTimeout(()=>{state="victory";renderUI();},2200);}
 function resume(){state="play";ui.innerHTML="";last=performance.now();}
 
+
+/* v1.0 polish: soft horizontal body separation so enemies never stand on top of Ren */
+function separateBodies(){const p=S.p;if(p.dead)return;
+  const list=S.enemies.filter(e=>e.alive&&e.type!=="wisp"&&!(e.type==="stalker"&&e.state==="hidden")&&!["lunge","strike","jump"].includes(e.state));
+  if(S.boss&&S.boss.alive&&S.boss.awake)list.push(S.boss);
+  for(const e of list){
+    if(Math.abs((e.y-e.h/2)-(p.y-30))>e.h/2+26)continue;            // Ren is above it (jumping over) — let him pass
+    const dx=p.x-e.x,min=e.w/2+14,ov=min-Math.abs(dx);if(ov<=0)continue;
+    const dir=dx===0?-(e.f||1):Math.sign(dx);
+    const share=e.type==="boss"?1:0.7;                              // bosses are immovable; small enemies get nudged too
+    let nx=p.x+dir*ov*share*0.5;
+    if(typeof groundAt==="function"&&!groundAt(nx))nx=p.x;           // never push Ren off a pier/edge
+    if(nx===p.x&&e.type!=="boss"){e.x-=dir*ov;continue;}  // Ren is at an edge: move the enemy instead
+    p.x=nx; if(e.type!=="boss")e.x-=dir*ov*(1-share)*0.5;
+  }
+  const minX=S.arenaLock?ARENA+20:20,maxX=S.arenaLock?ARENA+W-20:LEVEL-20;p.x=clamp(p.x,minX,maxX);
+}
 /* ============================================================
    Update
    ============================================================ */
@@ -450,7 +467,7 @@ function update(dt){
   gameTime+=dt;S.time+=dt;
   updateWind(dt);updatePlayer(dt);
   for(const e of S.enemies)if(e.alive)updateEnemy(e,dt);
-  updateBoss(S.boss,dt);updateProj(dt);updateWaves(dt);
+  updateBoss(S.boss,dt);updateProj(dt);separateBodies();updateWaves(dt);
   for(const q of parts){q.t-=dt;if(q.vx!==undefined){q.vy+=(q.grav||0)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;}}
   parts=parts.filter(q=>q.t>0);for(const m of msgs)m.t-=dt;msgs=msgs.filter(m=>m.t>0);
   const tc=S.arenaLock?ARENA:clamp(S.p.x-W*0.4+S.p.f*40,0,LEVEL-W);S.cam=lerp(S.cam,tc,Math.min(1,dt*5));
@@ -516,7 +533,7 @@ function drawLampPost(x,cam,time,lit,big){const sx=x-cam;if(sx<-240||sx>W+240)re
 function drawRen(p,time){
   const sx=p.x-S.cam,y=p.y,f=p.f;if(p.dead)return;
   if(p.inv>0&&Math.floor(time*20)%2&&p.hurtFlash<=0)ctx.globalAlpha=0.5;
-  ctx.save();ctx.translate(sx,y);ctx.scale(f,1);
+  ctx.save();ctx.translate(sx,y);ctx.scale(f*1.2,1.2);
   const run=p.onGround&&Math.abs(p.vx)>20?Math.sin(p.run):0,crouch=p.heal>0?4:p.guard?3:0;
   if(p.onGround){ctx.fillStyle="rgba(0,0,0,.45)";ctx.beginPath();ctx.ellipse(0,2,16,4,0,0,7);ctx.fill();}
   ctx.strokeStyle=INK;ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-4,-16);ctx.lineTo(-4+run*8,0);ctx.moveTo(4,-16);ctx.lineTo(4-run*8,0);ctx.stroke();
@@ -533,7 +550,7 @@ function drawRen(p,time){
     ctx.strokeStyle="rgba(60,0,0,.6)";ctx.lineWidth=1;for(const k of[-15,4,23]){ctx.beginPath();ctx.moveTo(4,-101);ctx.lineTo(k,-80);ctx.stroke();}ctx.restore();}
   else if(p.guard){const perfect=gameTime-p.guardStart<=0.18;ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(6,-34);ctx.lineTo(22,-34);ctx.stroke();
     ctx.fillStyle=RED;ctx.beginPath();ctx.moveTo(22,-70);ctx.quadraticCurveTo(46,-36,22,2);ctx.quadraticCurveTo(28,-10,24,-18);ctx.quadraticCurveTo(30,-28,24,-36);ctx.quadraticCurveTo(30,-46,24,-54);ctx.quadraticCurveTo(30,-62,22,-70);ctx.fill();
-    if(perfect){ctx.strokeStyle="rgba(255,240,200,.9)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(24,-72);ctx.quadraticCurveTo(50,-36,24,4);ctx.stroke();}}
+    if(perfect){const k=clamp(1-(gameTime-p.guardStart)/0.18,0,1);ctx.save();ctx.shadowColor="rgba(255,214,110,.95)";ctx.shadowBlur=16*k;ctx.strokeStyle=`rgba(255,248,222,${0.55+0.45*k})`;ctx.lineWidth=1.5+3*k;ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(21,-73);ctx.quadraticCurveTo(49,-36,21,5);ctx.quadraticCurveTo(31,-34,21,-73);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle=`rgba(255,204,84,${0.85*k})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(24,-34,32+(1-k)*18,-1.35,1.35);ctx.stroke();ctx.restore();}}
   else if(p.atk>0){const A=ATK[p.atk-1],k=clamp(p.atkT/A.dur,0,1);let a0,a1;if(p.atk===1){a0=-2.2;a1=0.6;}else if(p.atk===2){a0=0.8;a1=-1.6;}else{a0=-1.6;a1=-1.6;}
     let ang=lerp(a0,a1,Math.min(1,k*1.8)),len=46;if(p.atk===3){ang=-0.05;len=p.atkT<A.a0?30:62;}
     ctx.save();ctx.translate(4,-36);ctx.rotate(ang);ctx.strokeStyle=INK;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(len,0);ctx.stroke();
@@ -544,7 +561,7 @@ function drawRen(p,time){
     ctx.strokeStyle=INK;ctx.beginPath();ctx.arc(8,-37,3.5,Math.PI*0.6,Math.PI*2);ctx.stroke();}
   if(p.heal>0){ctx.fillStyle="#e9e4d8";ctx.fillRect(9,-46,6,7);}
   ctx.restore();ctx.globalAlpha=1;
-  if(p.exh>0){ctx.fillStyle="rgba(233,228,216,.6)";for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(sx-10+k*10,y-72-((time*30+k*8)%16),2,0,7);ctx.fill();}}
+  if(p.exh>0){ctx.fillStyle="rgba(233,228,216,.6)";for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(sx-10+k*10,y-86-((time*30+k*8)%16),2,0,7);ctx.fill();}}
   if(p.headwind){ctx.strokeStyle="rgba(255,106,95,.8)";ctx.lineWidth=2;for(let k=0;k<3;k++){const yy=y-90+k*8;ctx.beginPath();ctx.moveTo(sx+S.wind.dir*-30,yy);ctx.lineTo(sx+S.wind.dir*-50,yy);ctx.stroke();}}
 }
 function telegraph(e,sx,y,k,col="255,60,50"){const r=e.h*0.9+10;ctx.save();ctx.globalCompositeOperation="lighter";
@@ -654,7 +671,7 @@ function drawWeather(dt,time){
 }
 function drawFog(){ // narrowed visibility in the fog & darkness zone
   const p=S.p,cx=p.x-S.cam;const a0=FOG[0]-S.cam,a1=FOG[1]-S.cam;if(a1<0||a0>W)return;
-  const edge=x=>clamp(Math.min(x-FOG[0],FOG[1]-x)/180,0,1); // fade in/out at zone edges
+  const edge=x=>clamp(Math.min(x-FOG[0],FOG[1]-x)/60,0,1); // darkness hits within 60px // fade in/out at zone edges
   const strength=inFog(p.x)?edge(p.x):0; if(strength<=0.01&&!(a0<W&&a1>0))return;
   const fc=drawFog.c||(drawFog.c=mk(W,H)),g=fc.getContext("2d");g.clearRect(0,0,W,H);g.globalCompositeOperation="source-over";
   g.fillStyle=`rgba(6,7,9,${0.9*strength})`;g.fillRect(clamp(a0,0,W),0,clamp(a1,0,W)-clamp(a0,0,W),H);
