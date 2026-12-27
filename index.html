@@ -24,12 +24,12 @@ footer{opacity:.5;font-size:13px;margin-top:30px}
 <footer data-i="footer"></footer>
 </main><script>
 const i18n={en:{title:'Night Market <span>Courier</span>',sub:'A souls-like courier tale in three acts',language:'Language',controls:'Controls',
- a1:'Act I — The Harbour Alley',a1d:'Rainy night market. Boss: The Butcher of Scales.',a2:'Act II',a2d:'Clear Act I to unlock.',a3:'Act III',a3d:'Clear Act II to unlock.',
+ a1:'Act I — The Harbour Alley',a1d:'Rainy night market. Boss: The Butcher of Scales.',a2:'Act II — The Sunken Pier',a2d:'Flooded piers, wind and fog. Boss: The Drowned Bellkeeper. Clear Act I to unlock.',a3:'Act III',a3d:'Clear Act II to unlock.',
  play:'PLAY',cleared:'CLEARED',locked:'LOCKED',soon:'COMING SOON',best:'Best score',
  k:[['A / D, ← / →','Move'],['Space','Jump · hold to glide'],['J / Z','3-hit umbrella combo'],['K / X','Guard · tap within 0.18s of a hit to Deflect'],['H / C','Warm Tea (3 charges)'],['E','Rest at a lit lantern'],['Esc / P','Pause'],['M','Mute']],
  footer:'Procedural art and audio. No external assets.'},
  tr:{title:'Gece Pazarı <span>Kuryesi</span>',sub:'Üç perdelik souls-like bir kurye hikâyesi',language:'Dil',controls:'Kontroller',
- a1:'I. Perde — Liman Sokağı',a1d:'Yağmurlu gece pazarı. Boss: Pullar Kasabı.',a2:'II. Perde',a2d:'Açmak için I. Perde\'yi bitir.',a3:'III. Perde',a3d:'Açmak için II. Perde\'yi bitir.',
+ a1:'I. Perde — Liman Sokağı',a1d:'Yağmurlu gece pazarı. Boss: Pullar Kasabı.',a2:'II. Perde — Batık İskele',a2d:'Su basmış iskeleler, rüzgâr ve sis. Boss: Boğulmuş Çan Bekçisi. Açmak için I. Perde\'yi bitir.',a3:'III. Perde',a3d:'Açmak için II. Perde\'yi bitir.',
  play:'OYNA',cleared:'TAMAMLANDI',locked:'KİLİTLİ',soon:'YAKINDA',best:'En iyi puan',
  k:[['A / D, ← / →','Hareket'],['Space','Zıpla · basılı tut: süzül'],['J / Z','3 vuruşluk şemsiye kombosu'],['K / X','Savun · darbeye 0,18 sn kala bas: Saptır'],['H / C','Sıcak Çay (3 hak)'],['E','Yanan fenerde dinlen'],['Esc / P','Duraklat'],['M','Sesi kapat']],
  footer:'Prosedürel görsel ve ses. Harici dosya yok.'}};
@@ -40,9 +40,9 @@ function draw(){document.documentElement.lang=lang;document.querySelectorAll('[d
  const c1=cleared(1),c2=cleared(2);
  const card=(open,href,h,d,tag,cls='')=>open?`<a class="act open" href="${href}"><h2>${h}</h2><p>${d}</p><span class="tag ${cls}">${tag}</span></a>`:`<div class="act locked"><h2>${h}</h2><p>${d}</p><span class="tag">${tag}</span></div>`;
  acts.innerHTML=card(true,'act1.html',t('a1'),t('a1d'),c1?t('cleared'):t('play'),c1?'done':'')+
-  card(false,'',t('a2'),c1?t('soon'):t('a2d'),c1?t('soon'):t('locked'))+card(false,'',t('a3'),c2?t('soon'):t('a3d'),c2?t('soon'):t('locked'));
+  card(c1,'act2.html',t('a2'),t('a2d'),c2?t('cleared'):c1?t('play'):t('locked'),c2?'done':'')+card(false,'',t('a3'),c2?t('soon'):t('a3d'),c2?t('soon'):t('locked'));
  ctl.innerHTML=t('k').map(([a,b])=>`<tr><td><kbd>${a}</kbd></td><td>${b}</td></tr>`).join('');
- const hs=localStorage.getItem('nmc_highscore');best.textContent=hs?t('best')+': '+hs:'';
+ const h1=localStorage.getItem('nmc_highscore'),h2=localStorage.getItem('nmc_highscore_act2');best.textContent=[h1&&('I: '+h1),h2&&('II: '+h2)].filter(Boolean).join(' · ');if(best.textContent)best.textContent=t('best')+' — '+best.textContent;
  document.querySelectorAll('[data-l]').forEach(b=>{b.className=b.dataset.l===lang?'on':'';b.onclick=()=>{lang=b.dataset.l;localStorage.setItem('nmc_lang',lang);draw();}});}
 draw();
 </script></body></html>
