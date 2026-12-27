@@ -11,40 +11,42 @@ h1{font-weight:normal;font-size:clamp(32px,6vw,54px);letter-spacing:3px;margin:0
 .act h2{margin:0 0 6px;font-weight:normal;font-size:20px}.act p{margin:0;opacity:.7;font-size:14px}
 .act.open:hover{border-color:#e8b62c}.act.open h2{color:#e8b62c}.act.locked{opacity:.45;cursor:not-allowed}
 .tag{display:inline-block;margin-top:12px;font-size:12px;letter-spacing:1px;border:1px solid currentColor;padding:2px 8px}
-.done{color:#e8b62c}.lang{margin:26px 0;display:flex;gap:8px;align-items:center}
+.done{color:#e8b62c}.lang{margin:26px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#reset{opacity:.75}
 button{background:none;color:#e9e4d8;border:1px solid rgba(233,228,216,.35);font:inherit;padding:6px 14px;cursor:pointer}button.on{border-color:#c62a2f;color:#ff6a5f}
 table{border-collapse:collapse;width:100%;font-size:15px}td{padding:6px 8px;border-bottom:1px solid rgba(233,228,216,.1)}kbd{border:1px solid rgba(233,228,216,.35);padding:0 6px;font-family:inherit}
 footer{opacity:.5;font-size:13px;margin-top:30px}
 </style></head><body><main>
 <h1 data-i="title"></h1><div class="sub" data-i="sub"></div><div id="badge" style="display:none;margin:-14px 0 24px;border:1px solid #e8b62c;color:#e8b62c;padding:4px 12px;letter-spacing:2px;font-size:13px"></div>
 <div class="acts" id="acts"></div>
-<div class="lang"><span data-i="language"></span><button data-l="en">EN</button><button data-l="tr">TR</button><span id="best" style="margin-left:auto;opacity:.7"></span></div>
+<div class="lang"><span data-i="language"></span><button data-l="en">EN</button><button data-l="tr">TR</button><span id="best" style="margin-left:auto;opacity:.7"></span><button id="reset" data-i="reset"></button></div>
 <h3 data-i="controls" style="font-weight:normal"></h3>
 <table id="ctl"></table>
 <footer data-i="footer"></footer>
 </main><script>
 const i18n={en:{title:'Night Market <span>Courier</span>',sub:'A souls-like courier tale in three acts',language:'Language',controls:'Controls',
- a1:'Act I — The Harbour Alley',a1d:'Rainy night market. Boss: The Butcher of Scales.',a2:'Act II — The Sunken Pier',a2d:'Flooded piers, wind and fog. Boss: The Drowned Bellkeeper. Clear Act I to unlock.',a3:'Act III — The Lantern Sanctum',a3d:'Storm-lashed lighthouse wharf. Final boss: The Lantern Wraith. Clear Act II to unlock.',
- play:'PLAY',campaign:'CAMPAIGN CLEARED',total:'Campaign total',cleared:'CLEARED',locked:'LOCKED',soon:'COMING SOON',best:'Best score',
+ a1:'Act I — The Harbour Alley',a1d:'Rainy night market. Boss: The Butcher of Scales.',a2:'Act II — The Sunken Pier',a2d:'Flooded piers, wind and fog. Boss: The Drowned Bellkeeper.',a2l:'Clear Act I to unlock.',a3:'Act III — The Lantern Sanctum',a3d:'Storm-lashed lighthouse wharf. Final boss: The Lantern Wraith.',a3l:'Clear Act II to unlock.',
+ play:'PLAY',reset:'Reset progress',resetQ:'Erase all act unlocks, saves and high scores? Language and sound settings are kept.',resetDone:'Progress reset.',campaign:'CAMPAIGN CLEARED',total:'Campaign total',cleared:'CLEARED',locked:'LOCKED',soon:'COMING SOON',best:'Best score',
  k:[['A / D, ← / →','Move'],['Space','Jump · hold to glide'],['J / Z','3-hit umbrella combo'],['K / X','Guard · tap within 0.18s of a hit to Deflect'],['H / C','Warm Tea (3 charges)'],['E','Rest at a lit lantern'],['Esc / P','Pause'],['M','Mute']],
  footer:'Procedural art and audio. No external assets.'},
  tr:{title:'Gece Pazarı <span>Kuryesi</span>',sub:'Üç perdelik souls-like bir kurye hikâyesi',language:'Dil',controls:'Kontroller',
- a1:'I. Perde — Liman Sokağı',a1d:'Yağmurlu gece pazarı. Boss: Pullar Kasabı.',a2:'II. Perde — Batık İskele',a2d:'Su basmış iskeleler, rüzgâr ve sis. Boss: Boğulmuş Çan Bekçisi. Açmak için I. Perde\'yi bitir.',a3:'III. Perde — Fener Tapınağı',a3d:'Fırtınalı deniz feneri iskelesi. Son boss: Fener Hayaleti. Açmak için II. Perde\'yi bitir.',
- play:'OYNA',campaign:'SEFER TAMAMLANDI',total:'Sefer toplamı',cleared:'TAMAMLANDI',locked:'KİLİTLİ',soon:'YAKINDA',best:'En iyi puan',
- k:[['A / D, ← / →','Hareket'],['Space','Zıpla · basılı tut: süzül'],['J / Z','3 vuruşluk şemsiye kombosu'],['K / X','Savun · darbeye 0,18 sn kala bas: Saptır'],['H / C','Sıcak Çay (3 hak)'],['E','Yanan fenerde dinlen'],['Esc / P','Duraklat'],['M','Sesi kapat']],
+ a1:'I. Perde — Liman Sokağı',a1d:'Yağmurlu gece pazarı. Boss: Pullar Kasabı.',a2:'II. Perde — Batık İskele',a2d:'Su basmış iskeleler, rüzgâr ve sis. Boss: Boğulmuş Çan Bekçisi.',a2l:'Açmak için I. Perde\'yi bitir.',a3:'III. Perde — Fener Tapınağı',a3d:'Fırtınalı deniz feneri iskelesi. Son boss: Fener Hayaleti.',a3l:'Açmak için II. Perde\'yi bitir.',
+ play:'OYNA',reset:'İlerlemeyi sıfırla',resetQ:'Tüm perde kilitleri, kayıtlar ve rekorlar silinsin mi? Dil ve ses ayarları korunur.',resetDone:'İlerleme sıfırlandı.',campaign:'SEFER TAMAMLANDI',total:'Sefer toplamı',cleared:'TAMAMLANDI',locked:'KİLİTLİ',soon:'YAKINDA',best:'En iyi puan',
+ k:[['A / D, ← / →','Hareket'],['Boşluk (Space)','Zıpla · basılı tut: süzül'],['J / Z','3 vuruşluk şemsiye kombosu'],['K / X','Savun · darbeye 0,18 sn kala bas: Saptır'],['H / C','Sıcak Çay (3 hak)'],['E','Yanan fenerde dinlen'],['Esc / P','Duraklat'],['M','Sesi kapat']],
  footer:'Prosedürel görsel ve ses. Harici dosya yok.'}};
 let lang=localStorage.getItem('nmc_lang')||'en';if(!i18n[lang])lang='en';
 const t=k=>i18n[lang][k]??i18n.en[k];
 const cleared=n=>{if(localStorage.getItem('act'+n+'_cleared')==='true')return true;try{return !!(JSON.parse(localStorage.getItem('nmc_progress'))||{})['act'+n+'_cleared']}catch(e){return false}};
-function draw(){document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=t(e.dataset.i));
+function draw(){document.documentElement.lang=lang;document.title=t('title').replace(/<[^>]+>/g,'');document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=t(e.dataset.i));
  const c1=cleared(1),c2=cleared(2);
  const card=(open,href,h,d,tag,cls='')=>open?`<a class="act open" href="${href}"><h2>${h}</h2><p>${d}</p><span class="tag ${cls}">${tag}</span></a>`:`<div class="act locked"><h2>${h}</h2><p>${d}</p><span class="tag">${tag}</span></div>`;
  acts.innerHTML=card(true,'act1.html',t('a1'),t('a1d'),c1?t('cleared'):t('play'),c1?'done':'')+
-  card(c1,'act2.html',t('a2'),t('a2d'),c2?t('cleared'):c1?t('play'):t('locked'),c2?'done':'')+card(c2,'act3.html',t('a3'),t('a3d'),cleared(3)?t('cleared'):c2?t('play'):t('locked'),cleared(3)?'done':'');
+  card(c1,'act2.html',t('a2'),c1?t('a2d'):t('a2d')+' '+t('a2l'),c2?t('cleared'):c1?t('play'):t('locked'),c2?'done':'')+card(c2,'act3.html',t('a3'),c2?t('a3d'):t('a3d')+' '+t('a3l'),cleared(3)?t('cleared'):c2?t('play'):t('locked'),cleared(3)?'done':'');
  ctl.innerHTML=t('k').map(([a,b])=>`<tr><td><kbd>${a}</kbd></td><td>${b}</td></tr>`).join('');
  const hs=[1,2,3].map(n=>+localStorage.getItem(n===1?'nmc_highscore':'nmc_highscore_act'+n)||0),tot=hs[0]+hs[1]+hs[2];
  best.innerHTML=tot?t('best')+' — I: '+hs[0]+' · II: '+hs[1]+' · III: '+hs[2]+' · <b>'+t('total')+': '+tot+'</b>':'';
  badge.style.display=cleared(3)?'inline-block':'none';badge.textContent=t('campaign');
  document.querySelectorAll('[data-l]').forEach(b=>{b.className=b.dataset.l===lang?'on':'';b.onclick=()=>{lang=b.dataset.l;localStorage.setItem('nmc_lang',lang);draw();}});}
+document.getElementById('reset').onclick=()=>{if(!confirm(t('resetQ')))return;
+ ['act1_cleared','act2_cleared','act3_cleared','nmc_progress','nmc_highscore','nmc_highscore_act2','nmc_highscore_act3','nmc_campaign_total','nmc_act1_save','nmc_act2_save','nmc_act3_save'].forEach(k=>localStorage.removeItem(k));draw();alert(t('resetDone'));};
 draw();
 </script></body></html>

@@ -37,7 +37,7 @@ const i18n = {
     start:"Start", cont:"Continue from lantern", newGame:"New journey", language:"Language",
     sound:"Sound", on:"On", off:"Off", launcher:"Back to launcher",
     controls:"Controls",
-    c_move:"Move", c_jump:"Jump / hold to glide", c_atk:"Umbrella combo", c_guard:"Guard (tap just before a hit to Deflect)",
+    k_space:"Space", c_move:"Move", c_jump:"Jump / hold to glide", c_atk:"Umbrella combo", c_guard:"Guard (tap just before a hit to Deflect)",
     c_heal:"Warm Tea", c_rest:"Rest at lit lantern", c_pause:"Pause", c_mute:"Mute",
     paused:"Paused", resume:"Resume", restartCp:"Return to last lantern",
     died:"YOU FADED INTO THE RAIN", diedSub:"Your Light Shards lie where you fell. You have one chance to recover them.",
@@ -54,7 +54,7 @@ const i18n = {
     start:"Başla", cont:"Son fenerden devam et", newGame:"Yeni yolculuk", language:"Dil",
     sound:"Ses", on:"Açık", off:"Kapalı", launcher:"Başlatıcıya dön",
     controls:"Kontroller",
-    c_move:"Hareket", c_jump:"Zıpla / basılı tut: süzül", c_atk:"Şemsiye kombosu", c_guard:"Savun (darbeden hemen önce bas: Sapdır)",
+    k_space:"Boşluk", c_move:"Hareket", c_jump:"Zıpla / basılı tut: süzül", c_atk:"Şemsiye kombosu", c_guard:"Savun (darbeden hemen önce bas: Saptır)",
     c_heal:"Sıcak Çay", c_rest:"Yanan fenerde dinlen", c_pause:"Duraklat", c_mute:"Sesi kapat",
     paused:"Duraklatıldı", resume:"Devam et", restartCp:"Son fenere dön",
     died:"YAĞMURDA KAYBOLDUN", diedSub:"Işık Kırıkların düştüğün yerde. Onları geri almak için tek bir şansın var.",
@@ -307,7 +307,7 @@ function updatePlayer(dt){
   if(p.heal>0){p.heal-=dt;if(p.heal<=0){p.tea--;p.hp=Math.min(p.maxHp,p.hp+45);burst(p.x,p.y-40,16,"#e8b62c",90,0.8,2,-60);}}
   // attack combo
   if(pressed.atk&&canAct&&p.heal<=0){
-    if(p.atk===0){if(p.st>0)startAtk(1);} else p.atkQ=true;
+    if(p.atk===0){if(p.st>0)startAtk(1);} else p.atkQ=Math.min(2,(p.atkQ|0)+1);
   }
   if(p.atk>0){const A=ATK[p.atk-1];p.atkT+=dt;
     if(p.atkT>=A.a0&&p.atkT<=A.a1){ // active frames
@@ -334,7 +334,7 @@ function updatePlayer(dt){
   p.onGround=false;
   if(p.vy>=0){
     for(const pl of platforms){if(p.x>pl.x-4&&p.x<pl.x+pl.w+4&&prevY<=pl.y+1&&p.y>=pl.y){p.y=pl.y;p.vy=0;p.onGround=true;}}
-    if(!p.onGround&&groundAt(p.x)&&prevY<=G+2&&p.y>=G){p.y=G;p.vy=0;p.onGround=true;}
+    if(!p.onGround&&groundAt(p.x)&&prevY<=G+24&&p.y>=G){p.y=G;p.vy=0;p.onGround=true;}
   }
   if(p.onGround&&groundAt(p.x)&&p.y===G)p.lastSafeX=p.x<GAP[0]+40&&p.x>GAP[0]-60?GAP[0]-80:p.x;
   if(p.y>H+40){Snd.play("splash");die(true);return;}
@@ -349,7 +349,7 @@ function updatePlayer(dt){
   // boss arena trigger
   if(!S.arenaLock&&S.boss.alive&&p.x>ARENA+120){S.arenaLock=true;S.boss.awake=true;S.boss.intro=2;say("bossName","#e9e4d8",true);Snd.play("slam");shake=10;}
 }
-function startAtk(n){const p=S.p,A=ATK[n-1];p.atk=n;p.atkT=0;p.atkQ=false;p.atkHit=new Set();p.st-=A.st;p.stDelay=0.5;p.vx+=p.f*(n===3?220:90);Snd.play(n===3?"heavy":"swoosh");if(p.st<=0)exhaust();}
+function startAtk(n){const p=S.p,A=ATK[n-1];p.atk=n;p.atkT=0;p.atkQ=n===1?0:Math.max(0,(p.atkQ|0)-1);p.atkHit=new Set();p.st-=A.st;p.stDelay=0.5;p.vx+=p.f*(n===3?220:90);Snd.play(n===3?"heavy":"swoosh");if(p.st<=0)exhaust();}
 function exhaust(){const p=S.p;p.st=0;p.exh=1.2;p.glide=false;p.guard=false;say("exhausted","#ff6a5f");}
 function rest(i,manual){const p=S.p;S.cp=i;p.hp=p.maxHp;p.tea=3;p.st=p.maxSt;S.lanterns[i].flick=1;if(manual){Snd.play("chime");say("rested","#e8b62c");}
   const keepBoss=S.boss; spawnEnemies(); if(!keepBoss.alive)S.boss=keepBoss; writeSave();}
@@ -747,7 +747,7 @@ function render(dt,time){
 function langRow(){return `<div class="row"><button class="btn ${lang==="en"?"on":""}" data-lang="en">EN</button><button class="btn ${lang==="tr"?"on":""}" data-lang="tr">TR</button>
   <button class="btn" data-act="mute">${t("sound")}: ${Snd.muted?t("off"):t("on")}</button></div>`;}
 function controlsHTML(){return `<div class="ctrl"><b>${t("controls")}</b><br>
-  <kbd>A</kbd>/<kbd>D</kbd> ${t("c_move")} · <kbd>Space</kbd> ${t("c_jump")} · <kbd>J</kbd>/<kbd>Z</kbd> ${t("c_atk")}<br>
+  <kbd>A</kbd>/<kbd>D</kbd> ${t("c_move")} · <kbd>${t("k_space")}</kbd> ${t("c_jump")} · <kbd>J</kbd>/<kbd>Z</kbd> ${t("c_atk")}<br>
   <kbd>K</kbd>/<kbd>X</kbd> ${t("c_guard")} · <kbd>H</kbd>/<kbd>C</kbd> ${t("c_heal")}<br>
   <kbd>E</kbd> ${t("c_rest")} · <kbd>Esc</kbd> ${t("c_pause")} · <kbd>M</kbd> ${t("c_mute")}</div>`;}
 function renderUI(){
@@ -768,7 +768,7 @@ function renderUI(){
     <p>${t("score")}: <span class="gold">${S.score}</span> ${S.newBest?`<span class="red">${t("newBest")}</span>`:""}<br>${t("best")}: ${Math.max(best,S.score)} · ${t("deaths")}: ${S.deaths} · ${t("time")}: ${Math.floor(S.time/60)}:${String(Math.floor(S.time%60)).padStart(2,"0")}</p>
     <button class="btn" data-act="launcher">${t("launcher")}</button><button class="btn" data-act="new">${t("playAgain")}</button></div>`;
   ui.innerHTML=h;
-  ui.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem("nmc_lang",lang);document.documentElement.lang=lang;renderUI();});
+  ui.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem("nmc_lang",lang);document.documentElement.lang=lang;document.title=plain("title")+" — "+t("act");renderUI();});
   ui.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{Snd.init();const a=b.dataset.act;
     if(a==="new"){newGame(false);resume();}
     else if(a==="continue"){newGame(true);resume();}
@@ -784,7 +784,7 @@ function renderUI(){
    Boot
    ============================================================ */
 buildLayers();newGame(true);if(!loadSave())newGame(false);
-document.documentElement.lang=lang;renderUI();
+document.documentElement.lang=lang;document.title=plain("title")+" — "+t("act");renderUI();
 let last=performance.now();
 function frame(now){const dt=Math.min(0.033,(now-last)/1000);last=now;
   if(state==="play")update(dt);
@@ -794,6 +794,22 @@ function frame(now){const dt=Math.min(0.033,(now-last)/1000);last=now;
 requestAnimationFrame(frame);
 // test hook (harmless): window.NMC exposes state for automated checks
 window.NMC={get S(){return S},get state(){return state},hitPlayer,die,update};
+</script>
+<!-- v1.0: on-screen touch controls (shown on touch devices only; they replay the keyboard codes) -->
+<style>
+#touch{position:fixed;inset:auto 0 0 0;display:none;justify-content:space-between;padding:12px 14px;pointer-events:none;z-index:5;user-select:none;-webkit-user-select:none}
+#touch .grp{display:flex;gap:10px;pointer-events:auto;align-items:flex-end}
+#touch button{width:58px;height:58px;border-radius:50%;background:rgba(10,11,13,.45);border:1px solid rgba(233,228,216,.35);color:#e9e4d8;font:14px Georgia,serif;touch-action:none}
+#touch button.big{width:70px;height:70px;border-color:#e8b62c;color:#e8b62c}
+#touch button.red{border-color:#c62a2f;color:#ff6a5f}
+@media (pointer:coarse){#touch{display:flex}}
+</style>
+<div id="touch"><div class="grp"><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button></div>
+<div class="grp"><button data-k="KeyH">☕</button><button data-k="KeyE">E</button><button data-k="Escape">II</button><button class="red" data-k="KeyK">⛉</button><button data-k="KeyJ">⚔</button><button class="big" data-k="Space">⤒</button></div></div>
+<script>
+document.querySelectorAll("#touch [data-k]").forEach(b=>{const c=b.dataset.k,fire=t=>dispatchEvent(new KeyboardEvent(t,{code:c,key:c}));
+  b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(window.Snd)Snd.init();fire("keydown");});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(n=>b.addEventListener(n,()=>fire("keyup")));});
 </script>
 </body>
 </html>

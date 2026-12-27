@@ -44,6 +44,13 @@ Act III unlocks once you clear Act II.
 - **New sounds, still all made in code:** distant thunder, storm wind, the whoosh of lanterns being snuffed out, and a warm dawn chime.
 - **Saved progress:** clearing Act III saves `act3_cleared: true`, `nmc_highscore_act3` and `nmc_campaign_total`. The launcher then shows a "Campaign Cleared" badge and all three high scores with their total.
 
+## v1.0 polish
+- **Reset progress:** a button on the launcher clears act unlocks, saves and high scores. Your language and sound settings are kept.
+- **Touch controls:** on phones and tablets, on-screen buttons appear for move, jump/glide, attack, guard, tea, rest and pause.
+- **Faster combo input:** the 3-hit combo now remembers up to two queued presses, so a quick triple-tap always reaches the third hit.
+- **More reliable landing:** Ren can no longer fall through the ground on a slow frame.
+- **Turkish text:** the Space key is labelled "Boşluk", a typo is fixed, page titles are translated, and the launcher shows unlock hints only on locked acts.
+
 ## Controls
 | Key | Action |
 |---|---|

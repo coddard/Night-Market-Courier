@@ -44,6 +44,13 @@ III. Perde, II. Perde'yi bitirince açılır.
 - **Yeni sesler, yine tamamen kodla üretilir:** uzak gök gürültüsü, fırtına rüzgârı, sönen fenerin hışırtısı ve sıcak bir şafak çınlaması.
 - **Kayıt:** III. Perde'yi bitirmek `act3_cleared: true`, `nmc_highscore_act3` ve `nmc_campaign_total` bilgilerini kaydeder. Başlatıcı bundan sonra "Sefer Tamamlandı" rozetini, üç perdenin en iyi puanlarını ve toplamlarını gösterir.
 
+## v1.0 iyileştirmeleri
+- **İlerlemeyi sıfırla:** başlatıcıdaki bir düğme perde kilitlerini, kayıtları ve rekorları siler. Dil ve ses ayarların korunur.
+- **Dokunmatik kontroller:** telefon ve tablette hareket, zıplama/süzülme, saldırı, savunma, çay, dinlenme ve duraklatma için ekran düğmeleri çıkar.
+- **Daha hızlı kombo girişi:** 3 vuruşluk kombo artık sıraya alınan iki basışı hatırlar, böylece hızlı üç basış her zaman üçüncü vuruşa ulaşır.
+- **Daha güvenilir iniş:** Ren artık yavaş bir karede zeminin içinden düşmez.
+- **Türkçe metinler:** Space tuşu "Boşluk" olarak yazılır, bir yazım hatası düzeltildi, sayfa başlıkları çevrildi ve başlatıcı kilit ipuçlarını yalnızca kilitli perdelerde gösterir.
+
 ## Kontroller
 | Tuş | Eylem |
 |---|---|
