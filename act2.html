@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Night Market Courier — Act 2: Sunken Pier</title>
 <style>
   html,body{margin:0;height:100%;background:#07080a;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:#e9e4d8}
@@ -22,6 +22,18 @@
   .ctrl{font-size:13px;opacity:.75;margin-top:16px;line-height:1.7}
   kbd{border:1px solid rgba(233,228,216,.35);padding:0 5px;font-family:inherit;font-size:12px}
   .red{color:#d8343a}.gold{color:#e8b62c}
+  /* v1.0 mobile & tablet */
+  html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  canvas,#ui,#touch,#touch *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #wrap{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .btn{min-height:44px;box-sizing:border-box}.row .btn{min-width:48px}
+  .panel{max-height:96%;overflow:auto;box-sizing:border-box;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+  @media (max-height:560px){.panel{padding:12px 22px}.panel h1{font-size:30px!important}.panel h2{margin:0 0 10px;font-size:15px}.btn{margin:5px auto;padding:6px 14px;font-size:15px}.panel p{margin:6px 0;font-size:14px}}
+  .touchhint{display:none;font-size:13px;opacity:.75;margin-top:12px;line-height:1.6}
+  body.touch .ctrl{display:none} body.touch .touchhint{display:block}
+  #rotate{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;z-index:9;background:rgba(8,9,11,.85);border:1px solid rgba(233,228,216,.25);padding:6px 6px 6px 14px;font-size:13px;color:#e9e4d8;white-space:nowrap}
+  #rotate button{min-width:44px;min-height:44px;background:none;border:none;color:#e9e4d8;font:18px Georgia,serif}
+  body.touch.portrait:not(.rotok) #rotate{display:flex}
 </style>
 </head>
 <body>
@@ -37,7 +49,7 @@ const i18n = {
     start:"Start", cont:"Continue from lantern", newGame:"New journey", language:"Language",
     sound:"Sound", on:"On", off:"Off", launcher:"Back to launcher",
     controls:"Controls",
-    k_space:"Space", c_move:"Move", c_jump:"Jump / hold to glide (ride tailwinds)", c_atk:"Umbrella combo", c_guard:"Guard (tap just before a hit to Deflect — reflects ink bolts)",
+    k_space:"Space", touchHint:"Touch: ◀ ▶ move · ⤒ jump (hold to glide) · ⚔ attack · ⛉ guard · ☕ tea · E rest · II pause · ♪ mute", rotate:"Rotate your device for the best view", c_move:"Move", c_jump:"Jump / hold to glide (ride tailwinds)", c_atk:"Umbrella combo", c_guard:"Guard (tap just before a hit to Deflect — reflects ink bolts)",
     c_heal:"Warm Tea", c_rest:"Rest at lit lantern", c_pause:"Pause", c_mute:"Mute",
     paused:"Paused", resume:"Resume", restartCp:"Return to last lantern",
     died:"YOU FADED INTO THE TIDE", diedSub:"Your Light Shards lie where you fell. You have one chance to recover them.",
@@ -56,7 +68,7 @@ const i18n = {
     start:"Başla", cont:"Son fenerden devam et", newGame:"Yeni yolculuk", language:"Dil",
     sound:"Ses", on:"Açık", off:"Kapalı", launcher:"Başlatıcıya dön",
     controls:"Kontroller",
-    k_space:"Boşluk", c_move:"Hareket", c_jump:"Zıpla / basılı tut: süzül (arka rüzgârı yakala)", c_atk:"Şemsiye kombosu", c_guard:"Savun (darbeden hemen önce bas: Saptır — mürekkep oklarını geri yollar)",
+    k_space:"Boşluk", touchHint:"Dokunmatik: ◀ ▶ hareket · ⤒ zıpla (basılı tut: süzül) · ⚔ saldır · ⛉ savun · ☕ çay · E dinlen · II duraklat · ♪ ses", rotate:"En iyi görünüm için cihazını yan çevir", c_move:"Hareket", c_jump:"Zıpla / basılı tut: süzül (arka rüzgârı yakala)", c_atk:"Şemsiye kombosu", c_guard:"Savun (darbeden hemen önce bas: Saptır — mürekkep oklarını geri yollar)",
     c_heal:"Sıcak Çay", c_rest:"Yanan fenerde dinlen", c_pause:"Duraklat", c_mute:"Sesi kapat",
     paused:"Duraklatıldı", resume:"Devam et", restartCp:"Son fenere dön",
     died:"GELGİTTE KAYBOLDUN", diedSub:"Işık Kırıkların düştüğün yerde. Onları geri almak için tek bir şansın var.",
@@ -82,7 +94,7 @@ const act1Done=()=>{if(localStorage.getItem("act1_cleared")==="true")return true
    ============================================================ */
 const W=960,H=540,G=440,LEVEL=6400,ARENA=5420;
 const cv=document.getElementById("c"), ctx=cv.getContext("2d"), ui=document.getElementById("ui");
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+"px";cv.style.height=H*s+"px";ui.style.width=W*s+"px";ui.style.height=H*s+"px";}
+function fit(){const w=document.getElementById("wrap"),cs=getComputedStyle(w),aw=innerWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=innerHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const s=Math.min(aw/W,ah/H);cv.style.width=W*s+"px";cv.style.height=H*s+"px";ui.style.width=W*s+"px";ui.style.height=H*s+"px";}
 addEventListener("resize",fit);fit();
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 const R=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,k)=>a+(b-a)*k;
@@ -305,7 +317,8 @@ function updatePlayer(dt){
   let spd=240;if(p.guard)spd*=0.4;if(p.heal>0)spd*=0.35;if(p.atk>0)spd*=0.25;if(p.exh>0)spd*=0.7;
   if(mv&&p.atk===0)p.f=mv;
   p.vx=lerp(p.vx,mv*spd,Math.min(1,dt*(p.onGround?14:5)));
-  if(pressed.jump&&p.onGround&&p.atk===0&&p.heal<=0){p.vy=-640;p.onGround=false;Snd.play("jump");}
+  if(pressed.jump)p.jbuf=0.2;p.jbuf=(p.jbuf||0)-dt; // 0.2s jump buffer; jump may cancel an attack once its active frames are over
+  if(p.jbuf>0&&p.onGround&&(p.atk===0||p.atkT>ATK[p.atk-1].a1)&&p.heal<=0){p.jbuf=0;p.atk=0;p.atkQ=0;p.vy=-640;p.onGround=false;Snd.play("jump");}
   // glide + harbour wind
   const w=S.wind,gust=gustOn();
   p.glide=!p.onGround&&keys.jump&&p.vy>0&&canAct&&p.st>0&&!p.guard&&p.atk===0;
@@ -440,7 +453,7 @@ function victory(){const sc=Math.max(0,Math.round(S.p.shards*10+1800+Math.max(0,
   let prog={};try{prog=JSON.parse(localStorage.getItem("nmc_progress"))||{}}catch(e){}prog.act2_cleared=true;localStorage.setItem("nmc_progress",JSON.stringify(prog));
   localStorage.removeItem(SAVE_KEY);hitstop=0.4;shake=20;Snd.bell(true);setTimeout(()=>Snd.play("chime"),900);Snd.wind(0);
   setTimeout(()=>{state="victory";renderUI();},2200);}
-function resume(){state="play";ui.innerHTML="";last=performance.now();}
+function resume(){state="play";ui.innerHTML="";document.body.classList.remove("menu");last=performance.now();}
 
 
 /* v1.0 polish: soft horizontal body separation so enemies never stand on top of Ren */
@@ -693,7 +706,7 @@ function drawHUD(){const p=S.p;
   const w=S.wind;ctx.save();ctx.translate(W-60,70);ctx.strokeStyle=w.phase==="calm"?"rgba(233,228,216,.3)":w.phase==="warn"?`rgba(233,228,216,${0.5+0.5*Math.sin(gameTime*12)})`:"#e9e4d8";ctx.lineWidth=2;
   ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.stroke();if(w.phase!=="calm"){ctx.beginPath();ctx.moveTo(-w.dir*9,0);ctx.lineTo(w.dir*9,0);ctx.lineTo(w.dir*3,-6);ctx.moveTo(w.dir*9,0);ctx.lineTo(w.dir*3,6);ctx.stroke();}ctx.restore();
   for(const l of S.lanterns)if(l.lit&&Math.abs(p.x-l.x)<40){ctx.textAlign="center";ctx.font="14px Georgia";ctx.fillStyle="rgba(233,228,216,.8)";ctx.fillText(plain("restHint"),l.x-S.cam,G-160);}
-  const b=S.boss;if(S.arenaLock&&b.alive){const bw=520,bx=(W-bw)/2,by=H-34;ctx.textAlign="center";ctx.font="16px Georgia";ctx.fillStyle="#e9e4d8";ctx.fillText(plain("bossName"),W/2,by-8);
+  const b=S.boss;if(S.arenaLock&&b.alive){const bw=520,bx=(W-bw)/2,by=document.body.classList.contains("touch")?98:H-34;ctx.textAlign="center";ctx.font="16px Georgia";ctx.fillStyle="#e9e4d8";ctx.fillText(plain("bossName"),W/2,by-8);
     bar(bx,by,bw,10,b.hp/b.max,"#8f1f23");ctx.fillStyle="rgba(233,228,216,.5)";ctx.fillRect(bx+bw*0.55-1,by-2,2,14);}
   for(const m of msgs){const a=clamp(m.t/m.max*3,0,1);ctx.globalAlpha=a;ctx.textAlign="center";ctx.fillStyle=m.col;ctx.font=m.big?"34px Georgia":"22px Georgia";ctx.fillText(m.txt,W/2,m.big?170:130-(m.max-m.t)*10);ctx.globalAlpha=1;break;}
 }
@@ -718,7 +731,7 @@ function langRow(){return `<div class="row"><button class="btn ${lang==="en"?"on
 function controlsHTML(){return `<div class="ctrl"><b>${t("controls")}</b><br>
   <kbd>A</kbd>/<kbd>D</kbd> ${t("c_move")} · <kbd>${t("k_space")}</kbd> ${t("c_jump")} · <kbd>J</kbd>/<kbd>Z</kbd> ${t("c_atk")}<br>
   <kbd>K</kbd>/<kbd>X</kbd> ${t("c_guard")} · <kbd>H</kbd>/<kbd>C</kbd> ${t("c_heal")}<br>
-  <kbd>E</kbd> ${t("c_rest")} · <kbd>Esc</kbd> ${t("c_pause")} · <kbd>M</kbd> ${t("c_mute")}</div>`;}
+  <kbd>E</kbd> ${t("c_rest")} · <kbd>Esc</kbd> ${t("c_pause")} · <kbd>M</kbd> ${t("c_mute")}</div><div class="touchhint">${t("touchHint")}</div>`;}
 function renderUI(){
   const best=+localStorage.getItem(HS_KEY)||0,hasSave=!!loadSave();let h="";
   if(state==="title"&&!act1Done()) h=`<div class="panel"><h1>${t("title")}</h1><h2>${t("act")}</h2><p class="red">${t("locked")}</p><p>${t("lockedSub")}</p>
@@ -733,7 +746,7 @@ function renderUI(){
   else if(state==="victory") h=`<div class="panel"><h1 class="gold" style="font-size:36px">${t("victory")}</h1><p>${t("victorySub")}</p>
     <p>${t("score")}: <span class="gold">${S.score}</span> ${S.newBest?`<span class="red">${t("newBest")}</span>`:""}<br>${t("best")}: ${Math.max(best,S.score)} · ${t("deaths")}: ${S.deaths} · ${t("time")}: ${Math.floor(S.time/60)}:${String(Math.floor(S.time%60)).padStart(2,"0")}</p>
     <button class="btn" data-act="launcher">${t("launcher")}</button><button class="btn" data-act="new">${t("playAgain")}</button></div>`;
-  ui.innerHTML=h;
+  ui.innerHTML=h;document.body.classList.toggle("menu",state!=="play");if(window.updateRotate)updateRotate();
   ui.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem("nmc_lang",lang);document.documentElement.lang=lang;document.title=plain("title")+" — "+t("act");renderUI();});
   ui.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{Snd.init();const a=b.dataset.act;
     if(a==="new"){newGame(false);resume();}else if(a==="continue"){newGame(true);resume();}else if(a==="resume")resume();
@@ -756,19 +769,39 @@ window.NMC={get S(){return S},get state(){return state},hitPlayer,die,update,fal
 </script>
 <!-- v1.0: on-screen touch controls (shown on touch devices only; they replay the keyboard codes) -->
 <style>
-#touch{position:fixed;inset:auto 0 0 0;display:none;justify-content:space-between;padding:12px 14px;pointer-events:none;z-index:5;user-select:none;-webkit-user-select:none}
+#touch{position:fixed;inset:auto 0 0 0;display:none;justify-content:space-between;padding:12px calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));pointer-events:none;z-index:5;user-select:none;-webkit-user-select:none}
 #touch .grp{display:flex;gap:10px;pointer-events:auto;align-items:flex-end}
 #touch button{width:58px;height:58px;border-radius:50%;background:rgba(10,11,13,.45);border:1px solid rgba(233,228,216,.35);color:#e9e4d8;font:14px Georgia,serif;touch-action:none}
 #touch button.big{width:70px;height:70px;border-color:#e8b62c;color:#e8b62c}
 #touch button.red{border-color:#c62a2f;color:#ff6a5f}
-@media (pointer:coarse){#touch{display:flex}}
+@media (pointer:coarse){#touch{display:flex}} body.touch #touch{display:flex} body.menu #touch{display:none!important}
+#touch .grp{flex-wrap:nowrap} @media (max-width:500px){#touch button{width:48px;height:48px;font-size:13px}#touch button.big{width:58px;height:58px}#touch .grp{gap:6px}}
 </style>
+<div id="rotate"><span>Rotate</span><button id="rotateX" aria-label="Dismiss">✕</button></div>
 <div id="touch"><div class="grp"><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button></div>
-<div class="grp"><button data-k="KeyH">☕</button><button data-k="KeyE">E</button><button data-k="Escape">II</button><button class="red" data-k="KeyK">⛉</button><button data-k="KeyJ">⚔</button><button class="big" data-k="Space">⤒</button></div></div>
+<div class="grp"><button data-k="KeyM" aria-label="Mute">♪</button><button data-k="KeyH" aria-label="Tea">☕</button><button data-k="KeyE" aria-label="Rest">E</button><button data-k="Escape" aria-label="Pause">II</button><button class="red" data-k="KeyK">⛉</button><button data-k="KeyJ">⚔</button><button class="big" data-k="Space">⤒</button></div></div>
 <script>
-document.querySelectorAll("#touch [data-k]").forEach(b=>{const c=b.dataset.k,fire=t=>dispatchEvent(new KeyboardEvent(t,{code:c,key:c}));
-  b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(window.Snd)Snd.init();fire("keydown");});
-  ["pointerup","pointercancel","lostpointercapture"].forEach(n=>b.addEventListener(n,()=>fire("keyup")));});
+// multi-touch: each button tracks its own set of pointerIds, so several fingers can hold different buttons at once,
+// and a key is released only when the last finger on that button lifts (or the pointer is cancelled) — no stuck keys.
+document.querySelectorAll("#touch [data-k]").forEach(b=>{const c=b.dataset.k,ids=new Set(),fire=t=>dispatchEvent(new KeyboardEvent(t,{code:c,key:c}));
+  b.addEventListener("pointerdown",e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}if(!ids.size)fire("keydown");ids.add(e.pointerId);b.classList.add("on");});
+  const up=e=>{if(!ids.delete(e.pointerId))return;if(!ids.size){fire("keyup");b.classList.remove("on");}};
+  ["pointerup","pointercancel","lostpointercapture"].forEach(n=>b.addEventListener(n,up));
+  b.addEventListener("contextmenu",e=>e.preventDefault());});
+addEventListener("blur",()=>document.querySelectorAll("#touch [data-k].on").forEach(b=>{b.classList.remove("on");dispatchEvent(new KeyboardEvent("keyup",{code:b.dataset.k,key:b.dataset.k}));}));
+// touch-device detection without needing a resize
+function markTouch(){document.body.classList.add("touch");}
+if(matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>0||"ontouchstart" in window)markTouch();
+addEventListener("pointerdown",e=>{if(e.pointerType==="touch")markTouch();},{capture:true});
+// mobile audio unlock: create/resume the AudioContext on the first touch, click or key
+const unlockAudio=()=>{if(!window.Snd)return;Snd.init();if(Snd.ctx&&Snd.ctx.state!=="running")Snd.ctx.resume().catch(()=>{});};
+["pointerdown","touchstart","keydown"].forEach(n=>addEventListener(n,unlockAudio,{capture:true,passive:true}));
+addEventListener("contextmenu",e=>e.preventDefault());
+// rotate hint for narrow portrait phones (dismissible, EN/TR)
+function updateRotate(){document.body.classList.toggle("portrait",innerHeight>innerWidth&&innerWidth<700);const r=document.getElementById("rotate");if(r)r.firstChild.textContent=t("rotate");}
+document.getElementById("rotateX").onclick=()=>{document.body.classList.add("rotok");try{sessionStorage.setItem("nmc_rotok","1")}catch(_){}};
+try{if(sessionStorage.getItem("nmc_rotok"))document.body.classList.add("rotok")}catch(_){}
+addEventListener("resize",updateRotate);addEventListener("orientationchange",updateRotate);updateRotate();
 </script>
 </body>
 </html>
